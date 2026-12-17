@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: kouman-ai
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: KOUMA_TRANSLATOR
+        value: model
+      - key: KOUMA_NLLB_BASE_MODEL
+        value: syndou/nllb-200-dioula
+      - key: KOUMA_NLLB_REVISION
+        value: 5c36e481ce9ce8d6f73a57181fb93d6900ddad89
+      - key: KOUMA_DEVICE
+        value: cpu
+      - key: KOUMA_NUM_BEAMS
+        value: "2"
+      - key: KOUMA_MAX_NEW_TOKENS
+        value: "64"
+      - key: KOUMA_LLM
+        value: groq
+      - key: KOUMA_AUDIO
+        value: real
+      - key: KOUMA_TTS_MODEL
+        value: facebook/mms-tts-dyu
+      - key: KOUMA_STT_MODEL
+        value: MALIBA-AI/bambara-asr-v3
+      - key: KOUMA_STT_BASE_MODEL
+        value: openai/whisper-base
+      - key: KOUMA_ENABLED_LANGUAGES
+        value: dyu,fr
+      - key: KOUMA_AUTH_ENABLED
+        value: "true"
+      - key: GROQ_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: KOUMA_JWT_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
