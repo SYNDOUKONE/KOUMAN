@@ -1,0 +1,59 @@
+{
+  "categories": [
+    { "id": "orange_money", "label": "Orange Money", "icon": "payments" },
+    { "id": "sim_puk", "label": "Carte SIM / PUK", "icon": "sim_card" },
+    { "id": "forfaits_pass", "label": "Forfaits & Pass", "icon": "cell_tower" },
+    { "id": "fibre_box", "label": "Fibre & Box", "icon": "router" },
+    { "id": "kyc_securite", "label": "Identification / Sécurité", "icon": "verified_user" }
+  ],
+  "ussd_shortcuts": [
+    { "code": "#144#", "desc": "Menu Orange Money (transfert, solde, retrait, factures)" },
+    { "code": "#111#", "desc": "Menu principal Mobile Orange" },
+    { "code": "#121#", "desc": "Achat Pass Internet et Appels" },
+    { "code": "#123#", "desc": "Consulter le solde principal et bonus" }
+  ],
+  "quick_phrases": [
+    {
+      "id": "accueil",
+      "category": "accueil",
+      "title": "Accueil guichet",
+      "fr": "Bonjour, bienvenue chez Orange. Comment puis-je vous aider ?",
+      "dyu": "Aw ni sɔgɔma, aw bisimila Orange. N bɛ se ka aw dɛmɛ cogo di ?"
+    },
+    {
+      "id": "piece_identite",
+      "category": "kyc_securite",
+      "title": "Demander CNI / Pièce",
+      "fr": "Donnez-moi votre pièce d'identité et votre numéro de téléphone s'il vous plaît.",
+      "dyu": "Aw ka sɛbɛn ni aw ka telefɔni nimɔrɔ di n ma dusu."
+    },
+    {
+      "id": "securite_pin",
+      "category": "orange_money",
+      "title": "Sécurité Code Secret",
+      "fr": "Ne donnez jamais votre code secret Orange Money à quelqu'un.",
+      "dyu": "Aw kana aw ka Orange Money kɔdi gundo di mɔgɔ si ma abada."
+    },
+    {
+      "id": "deblocage_om",
+      "category": "orange_money",
+      "title": "Déblocage Orange Money",
+      "fr": "Nous allons débloquer votre compte Orange Money tout de suite.",
+      "dyu": "An bɛna aw ka Orange Money kɔnti dayɛlɛ sisan."
+    },
+    {
+      "id": "sim_activee",
+      "category": "sim_puk",
+      "title": "SIM activée",
+      "fr": "Votre carte SIM est activée. Patientez quelques minutes.",
+      "dyu": "Aw ka SIM kariti baara bɛ kɛ sisan. Aw ka kɔnɔ miniti damadɔ."
+    },
+    {
+      "id": "cloture",
+      "category": "accueil",
+      "title": "Fin d'assistance",
+      "fr": "Votre demande est réglée. Avez-vous besoin d'autre chose ?",
+      "dyu": "Aw ka ko ɲɛnabɔra. Aw mako bɛ fɛn wɛrɛ la wa ?"
+    }
+  ]
+}

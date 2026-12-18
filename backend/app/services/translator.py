@@ -71,6 +71,25 @@ class IdiomMatcher:
             "j'apprends le dioula": "N bɛ dioula kan kalan",
             "combien ça coûte": "Jɔn bi di ?",
             "combien ca coute": "Jɔn bi di ?",
+            "ça va": "Ka kɛnɛ",
+            "ça va bien": "Ka kɛnɛ kosɛbɛ",
+            "ca va bien": "Ka kɛnɛ kosɛbɛ",
+            "je vais bien": "N ka kɛnɛ",
+            "de rien": "A tɛ foyi ye",
+            "excuse-moi": "Yafa n ma",
+            "excusez-moi": "Aw yafa n ma",
+            "pardon": "Yafa n ma",
+            "je ne comprends pas": "N ma a faamu",
+            "répète s'il te plaît": "A fɔ tugun dusu",
+            "oui": "Ɔwɔ",
+            "non": "Ayi",
+            "d'accord": "A ka ɲi",
+            "bonne journée": "Tile bɛɛ ka ɲi",
+            "bon appétit": "I ka dumuni ka di",
+            "où vas-tu": "I bɛ taa min ?",
+            "j'ai faim": "Kɔngɔ bɛ n na",
+            "j'ai soif": "Minnɔgɔ bɛ n na",
+            "je suis fatigué": "N sɛgɛnna",
         }
         self.dyu_to_fr: dict[str, str] = {
             "aw ni sɔgɔma": "Bonjour.",
@@ -130,6 +149,86 @@ class IdiomMatcher:
             "denmisen be sunogo": "L'enfant dort.",
             "baara ka gɛlɛn nka a ka ɲi": "Le travail est difficile mais il est bon.",
             "baara ka gelen nka a ka gni": "Le travail est difficile mais il est bon.",
+            "n ka kɛnɛ": "Je vais bien.",
+            "n ka kene": "Je vais bien.",
+            "a ka kɛnɛ": "Il/elle va bien.",
+            "bɛɛ ka kɛnɛ": "Tout le monde va bien.",
+            "n ma a faamu": "Je n'ai pas compris.",
+            "n ma faamu": "Je n'ai pas compris.",
+            "a fɔ tugun": "Répète s'il te plaît.",
+            "yafa n ma": "Excuse-moi / Pardon.",
+            "aw yafa n ma": "Excusez-moi.",
+            "a tɛ foyi ye": "De rien / Ce n'est rien.",
+            "barika": "Merci.",
+            "aw barika": "Merci beaucoup.",
+            "ɔwɔ": "Oui.",
+            "ayi": "Non.",
+            "a ka ɲi": "C'est bien / D'accord.",
+            "a ma ɲi": "Ce n'est pas bien.",
+            "i bɛ taa min": "Où vas-tu ?",
+            "i bi taa min": "Où vas-tu ?",
+            "i bɛ taga min": "Où vas-tu ?",
+            "i bi taga min": "Où vas-tu ?",
+            "aw bɛ taa min": "Où allez-vous ?",
+            "aw bi taa min": "Où allez-vous ?",
+            "aw bɛ taga min": "Où allez-vous ?",
+            "n bɛ taa": "Je m'en vais / Je pars.",
+            "n bi taa": "Je m'en vais / Je pars.",
+            "n bɛ taga": "Je m'en vais / Je pars.",
+            "n bi taga": "Je m'en vais / Je pars.",
+            "a bi na": "Il/elle vient.",
+            "a bɛ na": "Il/elle vient.",
+            "a ti na": "Il/elle ne vient pas.",
+            "a tɛ na": "Il/elle ne vient pas.",
+            "a bina na": "Il/elle viendra.",
+            "a bɛna na": "Il/elle viendra.",
+            "a tina na": "Il/elle ne viendra pas.",
+            "a tɛna na": "Il/elle ne viendra pas.",
+            "a tagara": "Il/elle est parti(e).",
+            "a taara": "Il/elle est parti(e).",
+            "a ma taga": "Il/elle n'est pas parti(e).",
+            "a ma taa": "Il/elle n'est pas parti(e).",
+            "a bi yen": "Il/elle est là.",
+            "a be yen": "Il/elle est là.",
+            "a bɛ yen": "Il/elle est là.",
+            "a ti yen": "Il/elle n'est pas là.",
+            "a te yen": "Il/elle n'est pas là.",
+            "a tɛ yen": "Il/elle n'est pas là.",
+            "u bi yen wa": "Sont-ils présents ?",
+            "u bɛ yen wa": "Sont-ils présents ?",
+            "cogo di": "Comment ? / De quelle manière ?",
+            "a ko di": "Qu'a-t-il dit ?",
+            "mun lo": "Qu'est-ce que c'est ?",
+            "mun do": "Qu'est-ce que c'est ?",
+            "mun le": "Qu'est-ce que c'est ?",
+            "jɔn lo": "Qui est-ce ?",
+            "jɔn do": "Qui est-ce ?",
+            "foyi ma kɛ": "Rien ne s'est passé.",
+            "fosi ma kɛ": "Rien ne s'est passé.",
+            "a ma foyi fɔ": "Il/elle n'a rien dit.",
+            "a ma fosi fɔ": "Il/elle n'a rien dit.",
+            "foyi tɛ": "Il n'y a rien.",
+            "fosi tɛ": "Il n'y a rien.",
+            "n ma a lɔn": "Je ne sais pas.",
+            "n ma lɔn": "Je ne sais pas.",
+            "n ma a dɔn": "Je ne sais pas.",
+            "n ma dɔn": "Je ne sais pas.",
+            "n b'a lɔn": "Je le sais.",
+            "n b'a dɔn": "Je le sais.",
+            "n b'a fɛ": "Je le veux / J'en veux.",
+            "n bɛ a fɛ": "Je le veux / J'en veux.",
+            "n t'a fɛ": "Je n'en veux pas.",
+            "n tɛ a fɛ": "Je n'en veux pas.",
+            "i tɔgɔ bɛ di": "Comment t'appelles-tu ?",
+            "joli lo": "Combien ça coûte ?",
+            "joli do": "Combien ça coûte ?",
+            "joli bi di": "Combien ça coûte ?",
+            "joli bɛ di": "Combien ça coûte ?",
+            "nasɔrɔ": "Peut-être.",
+            "sɔbɛkɔrɔ": "Très bien.",
+            "kɔngɔ bɛ n na": "J'ai faim.",
+            "minnɔgɔ bɛ n na": "J'ai soif.",
+            "n sɛgɛnna": "Je suis fatigué.",
         }
         if idioms_path and Path(idioms_path).exists():
             try:
@@ -144,19 +243,44 @@ class IdiomMatcher:
             except Exception as e:
                 log.warning("erreur_chargement_idiomes", extra={"fields": {"err": str(e)}})
 
+        # Indexer aussi les variantes sans diacritiques (ɛ->e, ɔ->o, ɲ->ny) pour le match rapide
+        for table in (self.fr_to_dyu, self.dyu_to_fr):
+            for k, v in list(table.items()):
+                fk = self._fold_diacritics(k)
+                if fk not in table:
+                    table[fk] = v
+
     @staticmethod
     def _normalize(text: str) -> str:
-        s = text.strip().lower()
+        s = text.strip().lower().replace("’", "'").replace("‘", "'")
         s = re.sub(r"[.!?,;:…\s]+$", "", s)
         s = re.sub(r"^[¡¿\s]+", "", s)
         return " ".join(s.split())
 
+    @staticmethod
+    def _fold_diacritics(text: str) -> str:
+        return (
+            text.replace("ɛ", "e")
+            .replace("ɔ", "o")
+            .replace("ɲ", "ny")
+            .replace("ŋ", "ng")
+            .replace("é", "e")
+            .replace("è", "e")
+            .replace("ê", "e")
+            .replace("à", "a")
+            .replace("ç", "c")
+            .replace("î", "i")
+            .replace("ô", "o")
+            .replace("ù", "u")
+        )
+
     def match(self, text: str, src: str, tgt: str) -> str | None:
         norm = self._normalize(text)
+        folded = self._fold_diacritics(norm)
         if src == "fr" and tgt in ("dyu", "bam"):
-            return self.fr_to_dyu.get(norm)
+            return self.fr_to_dyu.get(norm) or self.fr_to_dyu.get(folded)
         if src in ("dyu", "bam") and tgt == "fr":
-            return self.dyu_to_fr.get(norm)
+            return self.dyu_to_fr.get(norm) or self.dyu_to_fr.get(folded)
         return None
 
 
@@ -226,11 +350,12 @@ def _fingerprint(adapter_path: str) -> str:
 class NllbLoraTranslator(Translator):
     name = "nllb-lora"
 
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, db=None) -> None:
         import torch
         from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
         self.settings = settings
+        self.db = db
         self._torch = torch
         self.device = self._pick_device(settings.device)
         dtype = torch.float16 if self.device == "cuda" else torch.float32
@@ -249,7 +374,7 @@ class NllbLoraTranslator(Translator):
         major, minor = (int(x) for x in transformers.__version__.split(".")[:2])
         dtype_kw = "dtype" if (major, minor) >= (4, 56) else "torch_dtype"
         base = AutoModelForSeq2SeqLM.from_pretrained(
-            settings.nllb_base_model, use_safetensors=True, **rev, **{dtype_kw: dtype}
+            settings.nllb_base_model, **rev, **{dtype_kw: dtype}
         )
 
         # Adaptateurs : un nom par dossier distinct (un dossier partagé = chargé une fois).
@@ -296,37 +421,71 @@ class NllbLoraTranslator(Translator):
         self.postprocessor = PostProcessor(settings.postprocess_rules_path)
         idioms_file = ROOT_DIR.parent / "data" / "custom_idioms.json"
         self.idiom_matcher = IdiomMatcher(idioms_file if idioms_file.exists() else None)
+        orange_idioms = ROOT_DIR.parent / "data" / "orange_idioms.json"
+        if orange_idioms.exists():
+            try:
+                data = json.loads(orange_idioms.read_text(encoding="utf-8"))
+                for item in data:
+                    fr = self.idiom_matcher._normalize(item.get("francais", ""))
+                    dyu = item.get("dioula", "").strip()
+                    if fr and dyu:
+                        self.idiom_matcher.fr_to_dyu.setdefault(fr, dyu)
+                        self.idiom_matcher.dyu_to_fr.setdefault(
+                            self.idiom_matcher._normalize(dyu), item.get("francais", "").strip()
+                        )
+            except Exception:
+                pass
 
     @staticmethod
     def _pick_device(wanted: str) -> str:
         import torch
+        import platform
 
         if wanted != "auto":
             return wanted
         if torch.cuda.is_available():
             return "cuda"
         if torch.backends.mps.is_available():
+            # Sur Mac Intel avec GPU AMD, MPS ajoute une latence de transfert à
+            # chaque token généré. Le CPU multithread est plus rapide pour NLLB
+            # sur cette machine (comme pour Spark-TTS dans audio.py).
+            if platform.machine().lower() in {"x86_64", "amd64"}:
+                torch.set_num_threads(12)
+                return "cpu"
             return "mps"
         return "cpu"
 
-    def translate(self, text: str, src: str, tgt: str) -> str:
-        return self.translate_batch([text], src, tgt)[0]
+    def translate(self, text: str, src: str, tgt: str, num_beams: int | None = None) -> str:
+        return self.translate_batch([text], src, tgt, num_beams=num_beams)[0]
 
-    def translate_batch(self, texts: list[str], src: str, tgt: str) -> list[str]:
+    def translate_batch(
+        self, texts: list[str], src: str, tgt: str, num_beams: int | None = None
+    ) -> list[str]:
+        effective_beams = num_beams if num_beams is not None else self.settings.num_beams
         results: list[str | None] = [None] * len(texts)
         missing_indices: list[int] = []
         missing_texts: list[str] = []
+        missing_cache_keys: list[str] = []
 
-        # 1. Vérification dans le glossaire d'expressions figées
+        # 1. Vérification dans le glossaire d'expressions figées puis cache SQLite
         for i, text in enumerate(texts):
             idiom_hit = self.idiom_matcher.match(text, src, tgt)
             if idiom_hit is not None:
                 results[i] = idiom_hit
+                continue
+
+            ckey = hashlib.sha256(
+                f"{src}:{tgt}:b{effective_beams}:{text.strip().lower()}".encode("utf-8")
+            ).hexdigest()
+            cached = self.db.get_translation_cache(ckey) if self.db is not None else None
+            if cached is not None:
+                results[i] = cached
             else:
                 missing_indices.append(i)
                 missing_texts.append(text)
+                missing_cache_keys.append(ckey)
 
-        # 2. Inférence NLLB pour les textes non trouvés dans le glossaire
+        # 2. Inférence NLLB pour les textes non trouvés dans le glossaire ou cache
         if missing_texts:
             direction = f"{src}-{tgt}"
             adapter = self.adapters.get(direction)
@@ -336,7 +495,7 @@ class NllbLoraTranslator(Translator):
             inputs = {k: v.to(self.device) for k, v in inputs.items()}
             gen_kwargs = dict(
                 forced_bos_token_id=tok.convert_tokens_to_ids(to_nllb(tgt)),
-                num_beams=self.settings.num_beams,
+                num_beams=effective_beams,
                 max_new_tokens=self.settings.max_new_tokens,
                 no_repeat_ngram_size=self.settings.no_repeat_ngram_size,
             )
@@ -353,8 +512,15 @@ class NllbLoraTranslator(Translator):
             decoded = tok.batch_decode(
                 out, skip_special_tokens=True, clean_up_tokenization_spaces=False
             )
-            for idx, dec in zip(missing_indices, decoded):
-                results[idx] = dec.strip()
+            for idx, dec, ckey, orig in zip(missing_indices, decoded, missing_cache_keys, missing_texts):
+                clean_dec = dec.strip()
+                results[idx] = clean_dec
+                if self.db is not None and clean_dec:
+                    try:
+                        post_dec = self.postprocessor.apply(clean_dec, src, tgt)
+                        self.db.set_translation_cache(ckey, src, tgt, post_dec)
+                    except Exception:
+                        pass
 
         # 3. Post-traitement systématique par règles (corrections d'hallucinations)
         return [self.postprocessor.apply((t or "").strip(), src, tgt) for t in results]
@@ -391,9 +557,9 @@ class NllbLoraTranslator(Translator):
         return info
 
 
-def build_translator(settings: Settings) -> Translator:
+def build_translator(settings: Settings, db=None) -> Translator:
     if settings.translator_backend == "stub":
         return StubTranslator()
     if settings.translator_backend == "nllb":
-        return NllbLoraTranslator(settings)
+        return NllbLoraTranslator(settings, db=db)
     raise ValueError(f"KOUMA_TRANSLATOR inconnu : {settings.translator_backend!r}")

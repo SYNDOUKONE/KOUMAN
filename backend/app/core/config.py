@@ -92,6 +92,8 @@ class Settings:
     openrouter_model: str = "anthropic/claude-sonnet-5"
     groq_api_key: str | None = None
     groq_model: str = "qwen/qwen3.8-27b"
+    local_llm_url: str | None = None  # ex. http://127.0.0.1:8080/v1 (mlx_lm.server / vLLM)
+    local_llm_model: str = "Qwen/Qwen3-8B-4bit"
     # Plafond de tokens de la réponse. Les modèles « à raisonnement » (ex. GPT-5 Mini)
     # comptent aussi leur réflexion : en dessous de ~1000 ils tronquent (benchmark du 08/10).
     llm_max_tokens: int = 1000
@@ -106,9 +108,13 @@ class Settings:
     max_message_chars: int = 1000
     fallbacks_path: Path = ROOT_DIR / "config" / "fallbacks.json"
 
-    # --- Sécurité ----------------------------------------------------------
+    # --- Sécurité & Persistance --------------------------------------------
     auth_enabled: bool = True
     api_keys_db: Path = ROOT_DIR / "data_runtime" / "api_keys.sqlite3"
+    db_path: Path = ROOT_DIR / "data_runtime" / "kouman.sqlite3"
+    google_client_id: str | None = None
+    jwt_secret: str = "kouman-ai-dev-secret-change-in-prod"
+    initial_token_balance: int = 50000
     rate_limit_per_minute: int = 30
     cors_origins: list[str] = field(default_factory=list)
     debug_allowed: bool = False
@@ -143,6 +149,8 @@ class Settings:
             openrouter_model=_env("KOUMA_OPENROUTER_MODEL", cls.openrouter_model),
             groq_api_key=_env("GROQ_API_KEY"),
             groq_model=_env("KOUMA_GROQ_MODEL", cls.groq_model),
+            local_llm_url=_env("KOUMA_LOCAL_LLM_URL"),
+            local_llm_model=_env("KOUMA_LOCAL_LLM_MODEL", cls.local_llm_model),
             llm_max_tokens=_env_int("KOUMA_LLM_MAX_TOKENS", cls.llm_max_tokens),
             llm_timeout_seconds=float(
                 _env("KOUMA_LLM_TIMEOUT_SECONDS", str(cls.llm_timeout_seconds))
@@ -153,6 +161,12 @@ class Settings:
             max_message_chars=_env_int("KOUMA_MAX_MESSAGE_CHARS", 1000),
             auth_enabled=_env_bool("KOUMA_AUTH_ENABLED", True),
             api_keys_db=Path(_env("KOUMA_API_KEYS_DB", str(cls.api_keys_db))),
+            db_path=Path(_env("KOUMA_DB_PATH", str(cls.db_path))),
+            google_client_id=_env("GOOGLE_CLIENT_ID"),
+            jwt_secret=_env("KOUMA_JWT_SECRET", cls.jwt_secret) or cls.jwt_secret,
+            initial_token_balance=_env_int(
+                "KOUMA_INITIAL_TOKEN_BALANCE", cls.initial_token_balance
+            ),
             rate_limit_per_minute=_env_int("KOUMA_RATE_LIMIT_PER_MINUTE", 30),
             cors_origins=_env_list("KOUMA_CORS_ORIGINS", []),
             debug_allowed=_env_bool("KOUMA_DEBUG_ALLOWED", False),

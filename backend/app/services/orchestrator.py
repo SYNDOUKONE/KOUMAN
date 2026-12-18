@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from app.core.languages import PIVOT
 from app.core.timing import elapsed_ms
 from app.services.llm import LLMClient, LLMUnavailable
-from app.services.safety import Fallbacks, check_translation
+from app.services.safety import Fallbacks, check_reply_translation, check_translation
 from app.services.sessions import SessionStore
 from app.services.translator import Translator
 
@@ -23,8 +23,17 @@ log = logging.getLogger("kouma")
 
 
 def normalize_input(text: str, lang: str) -> str:
-    """Point d'entrée de la future convention d'écriture (pour l'instant : espaces)."""
-    return " ".join(text.split())
+    """Normalisation orthographique légère avant traduction NLLB."""
+    s = text.replace("’", "'").replace("‘", "'").replace("`", "'")
+    s = " ".join(s.split())
+    if lang in ("dyu", "bam"):
+        # Unifier les contractions courantes issues de l'oral / Whisper (guide Webonary)
+        s = re.sub(r"\b([nm])['’]b([ɛei])\b", r"n b\2", s, flags=re.IGNORECASE)
+        s = re.sub(r"\b(i|a|an|aw)['’]b([ɛei])\b", r"\1 b\2", s, flags=re.IGNORECASE)
+        # Variantes consonantiques / voyelles fréquentes du guide d'orthographe dioula
+        s = re.sub(r"\bfiny([ɛe])\b", r"fiɲ\1", s, flags=re.IGNORECASE)
+        s = re.sub(r"\bbiny([ɛe])\b", r"biɲ\1", s, flags=re.IGNORECASE)
+    return s
 
 
 _BULLET = re.compile(r"^\s*(?:[-*•]+|\d+[.)])\s+")
@@ -67,6 +76,7 @@ class ChatResult:
     timings_ms: dict[str, float] = field(default_factory=dict)
     fallback_reason: str | None = None
     reply_lang: str = "dyu"
+    usage: dict = field(default_factory=dict)
 
 
 class ChatOrchestrator:
@@ -79,31 +89,52 @@ class ChatOrchestrator:
         system_prompt: str,
         max_concurrent_translations: int,
         split_reply_sentences: bool = True,
+        orange_system_prompt: str | None = None,
     ) -> None:
         self.translator = translator
         self.llm = llm
         self.sessions = sessions
         self.fallbacks = fallbacks
         self.system_prompt = system_prompt
+        self.orange_system_prompt = orange_system_prompt or system_prompt
         self._mt_slots = asyncio.Semaphore(max_concurrent_translations)
         self.split_reply_sentences = split_reply_sentences
 
-    async def translate(self, text: str, src: str, tgt: str) -> str:
+    async def translate(self, text: str, src: str, tgt: str, num_beams: int | None = None) -> str:
         async with self._mt_slots:
-            return await asyncio.to_thread(self.translator.translate, text, src, tgt)
+            try:
+                return await asyncio.to_thread(
+                    self.translator.translate, text, src, tgt, num_beams=num_beams
+                )
+            except TypeError:
+                return await asyncio.to_thread(self.translator.translate, text, src, tgt)
 
-    async def translate_reply(self, text: str, src: str, tgt: str) -> str:
+    async def translate_reply(
+        self, text: str, src: str, tgt: str, num_beams: int | None = None
+    ) -> tuple[str, str | None]:
         """Traduit une réponse de plusieurs phrases en UN lot, une entrée par phrase.
 
         Le traducteur a été entraîné sur des phrases courtes : un bloc de 2-3 phrases
         est plus lent à décoder et souvent tronqué ou déformé.
         """
         sentences = split_sentences(text) if self.split_reply_sentences else [text]
-        if len(sentences) <= 1:
-            return await self.translate(text, src, tgt)
         async with self._mt_slots:
-            parts = await asyncio.to_thread(self.translator.translate_batch, sentences, src, tgt)
-        return " ".join(p.strip() for p in parts if p.strip())
+            try:
+                parts = await asyncio.to_thread(
+                    self.translator.translate_batch, sentences, src, tgt, num_beams=num_beams
+                )
+            except TypeError:
+                parts = await asyncio.to_thread(self.translator.translate_batch, sentences, src, tgt)
+
+            reason = next(
+                (
+                    part_reason
+                    for source, output in zip(sentences, parts)
+                    if (part_reason := check_reply_translation(source, output)) is not None
+                ),
+                None,
+            )
+        return " ".join(p.strip() for p in parts if p.strip()), reason
 
     async def chat(
         self,
@@ -111,6 +142,9 @@ class ChatOrchestrator:
         text: str,
         lang: str = "dyu",
         tgt_lang: str | None = None,
+        user_api_keys: dict[str, str] | None = None,
+        live: bool = False,
+        profile: str | None = None,
     ) -> ChatResult:
         timings: dict[str, float] = {}
         session = self.sessions.get(session_id, lang, keep_history=True)
@@ -147,41 +181,72 @@ class ChatOrchestrator:
 
         session.tgt_lang = effective_tgt_lang
 
+        mt_beams = 1 if live else None
+
         if lang == PIVOT:
             fr_input = text
             timings["mt_in"] = 0.0
         else:
             # 1. Langue locale -> français
             t0 = time.perf_counter()
-            fr_input = await self.translate(text, lang, PIVOT)
+            fr_input = await self.translate(text, lang, PIVOT, num_beams=mt_beams)
             timings["mt_in"] = elapsed_ms(t0)
             if (reason := check_translation(text, fr_input)) is not None:
-                return ChatResult(
-                    reply=self.fallbacks.get("not_understood", effective_tgt_lang),
-                    fr_input=fr_input,
-                    fr_reply="",
-                    timings_ms=timings,
-                    fallback_reason=f"mt_in:{reason}",
-                    reply_lang=effective_tgt_lang,
-                )
+                # Si la sortie est identique à l'entrée sur un terme court/emprunté (ex: "carte sim", "Orange Money"),
+                # on transmet directement au LLM plutôt que de rejeter le message.
+                if reason == "identique_a_l_entree" and len(text.split()) <= 8:
+                    fr_input = text
+                else:
+                    return ChatResult(
+                        reply=self.fallbacks.get("not_understood", effective_tgt_lang),
+                        fr_input=fr_input,
+                        fr_reply="",
+                        timings_ms=timings,
+                        fallback_reason=f"mt_in:{reason}",
+                        reply_lang=effective_tgt_lang,
+                    )
 
         # 2. Réponse du LLM, en français, avec l'historique en français
         t0 = time.perf_counter()
         history = [*session.history_fr, {"role": "user", "content": fr_input}]
-        system_instruction = self.system_prompt
+        system_instruction = (
+            self.orange_system_prompt if profile == "orange_agence" else self.system_prompt
+        )
         if effective_tgt_lang == PIVOT:
             system_instruction += (
-                "\nL'utilisateur souhaite que tu répondes directement et entièrement en FRANÇAIS, "
-                "de façon claire, courtoise et concise (2 à 3 phrases maximum)."
+                "\nRéponds directement en français avec une réponse complète, claire et courtoise. "
+                "Pour une question simple, une phrase complète suffit; développe en 2 ou 3 phrases "
+                "si la demande le nécessite. Termine tes idées sans allonger inutilement."
             )
         else:
             system_instruction += (
-                "\nL'utilisateur souhaite une réponse en DIOULA. Réponds en français simple, concis "
-                "et direct (1 à 2 phrases courtes), qui sera traduite fidèlement en dioula."
+                "\nLa réponse finale sera traduite en dioula. Écris en français simple et direct, "
+                "avec les détails utiles et des phrases courtes et complètes. Une phrase suffit "
+                "pour une question simple; développe en 2 ou 3 phrases si nécessaire."
+            )
+
+        if live:
+            system_instruction += (
+                "\nMODE LIVE VOCAL : parle naturellement comme dans une conversation. Donne "
+                "une réponse complète et concise. Une question simple peut recevoir une phrase; "
+                "utilise 2 ou 3 phrases courtes si des explications sont nécessaires. Ne coupe "
+                "jamais une idée au milieu."
             )
 
         try:
-            raw_reply = await asyncio.to_thread(self.llm.reply, history, system_instruction)
+            if hasattr(self.llm, "reply_with_usage"):
+                raw_reply, usage = await asyncio.to_thread(
+                    self.llm.reply_with_usage, history, system_instruction, user_api_keys
+                )
+            else:
+                raw_reply = await asyncio.to_thread(self.llm.reply, history, system_instruction)
+                usage = {
+                    "provider": getattr(self.llm, "name", "unknown"),
+                    "model": getattr(self.llm, "model", ""),
+                    "prompt_tokens": max(1, sum(len(t["content"]) for t in history) // 4),
+                    "completion_tokens": max(1, len(raw_reply) // 4),
+                    "total_tokens": max(2, (sum(len(t["content"]) for t in history) + len(raw_reply)) // 4),
+                }
         except Exception as exc:
             # Panne du LLM (réseau, quota, clé...) : le détail va dans les logs, pas au client.
             # On sort AVANT d'écrire dans l'historique : l'échange raté n'est pas mémorisé.
@@ -197,6 +262,7 @@ class ChatOrchestrator:
                 timings_ms=timings,
                 fallback_reason="llm:vide",
                 reply_lang=effective_tgt_lang,
+                usage=usage,
             )
 
         if effective_tgt_lang == PIVOT:
@@ -206,16 +272,26 @@ class ChatOrchestrator:
         else:
             # 3. Français -> langue locale (dioula)
             t0 = time.perf_counter()
-            reply = await self.translate_reply(fr_reply, PIVOT, "dyu")
+            reply, segment_issue = await self.translate_reply(
+                fr_reply, PIVOT, "dyu", num_beams=mt_beams
+            )
             timings["mt_out"] = elapsed_ms(t0)
             fallback_reason = None
-            if (reason := check_translation(fr_reply, reply)) is not None:
-                reply = self.fallbacks.get("generic", "dyu")
+            reason = segment_issue or check_reply_translation(fr_reply, reply)
+            if reason is not None:
                 fallback_reason = f"mt_out:{reason}"
+                if reason == "sortie_trop_courte":
+                    # Mieux vaut conserver toute la réponse en français que montrer un
+                    # fragment dioula inventé par une traduction interrompue.
+                    reply = fr_reply
+                    effective_tgt_lang = PIVOT
+                    session.tgt_lang = PIVOT
+                else:
+                    reply = self.fallbacks.get("generic", "dyu")
 
         # On mémorise l'échange en français, même si la sortie a été remplacée :
         # le LLM garde ainsi le fil de ce qu'il a voulu dire.
-        self.sessions.append(session, fr_input, fr_reply)
+        self.sessions.append(session, fr_input, fr_reply, key=session_id)
         return ChatResult(
             reply=reply,
             fr_input=fr_input,
@@ -223,4 +299,5 @@ class ChatOrchestrator:
             timings_ms=timings,
             fallback_reason=fallback_reason,
             reply_lang=effective_tgt_lang,
+            usage=usage,
         )

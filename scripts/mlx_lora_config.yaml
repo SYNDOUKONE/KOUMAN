@@ -1,0 +1,21 @@
+# Configuration MLX-LM + LoRA pour Kouman AI Dioula (Apple Silicon M1/M2/M3/M4)
+model: "Qwen/Qwen3-8B-4bit"
+train: true
+data: "data/corpus_mlx"
+fine_tune_type: "lora"
+batch_size: 2
+iters: 1000
+val_batches: 25
+learning_rate: 1e-4
+steps_per_report: 25
+steps_per_eval: 200
+save_every: 200
+adapter_path: "models/kouman_qwen3_dioula_mlx_lora"
+max_seq_length: 512
+grad_checkpoint: true
+
+lora_parameters:
+  rank: 16
+  alpha: 32
+  dropout: 0.05
+  scale: 2.0

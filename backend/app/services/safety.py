@@ -29,12 +29,32 @@ def check_translation(source: str, output: str) -> str | None:
     """Renvoie la raison du rejet, ou None si la sortie est acceptable."""
     if not output or not output.strip():
         return "sortie_vide"
-    if _normalize(output) == _normalize(source) and len(_normalize(source)) > 0:
+    norm_src = _normalize(source)
+    norm_out = _normalize(output)
+    # Autoriser les termes courts / emprunts / noms propres identiques (ex: "carte sim", "Orange Money", "PUK")
+    if norm_out == norm_src and len(norm_src.split()) > 3:
         return "identique_a_l_entree"
     if len(output) > 3 * len(source) + 50:
         return "trop_longue"
     if has_loop(output):
         return "repetition_en_boucle"
+    return None
+
+
+def check_reply_translation(source: str, output: str) -> str | None:
+    """Rejette aussi une réponse anormalement courte par rapport au texte à traduire."""
+    reason = check_translation(source, output)
+    if reason:
+        return reason
+
+    source_words = _WORD.findall(source)
+    output_words = _WORD.findall(output)
+    if len(source_words) >= 6 and len(output_words) <= 1:
+        return "sortie_trop_courte"
+    if len(source_words) >= 10 and len(output_words) <= 2:
+        return "sortie_trop_courte"
+    if len(source) >= 60 and len(output.strip()) <= 10:
+        return "sortie_trop_courte"
     return None
 
 
